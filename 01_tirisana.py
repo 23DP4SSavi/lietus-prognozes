@@ -19,13 +19,13 @@ dati = dati[kolonnas].copy()
 # vai nākamajā dienā lija.
 pirms = len(dati)
 dati = dati.dropna(subset=["RainTomorrow"])
-print("Izmestas rindas bez RainTomorrow:", pirms - len(dati))
+print("Izmestās rindas bez RainTomorrow:", pirms - len(dati))
 
 # Izmet rindas ar nepilnīgiem meteoroloģiskajiem
 # rādītājiem, lai modelim būtu pilnīgi dati.
 pirms = len(dati)
 dati = dati.dropna()
-print("Izmestas rindas ar trūkstošiem rādītājiem:", pirms - len(dati))
+print("Izmestās rindas ar trūkstošiem rādītājiem:", pirms - len(dati))
 
 # Saglabā sakārtotos datus jaunā CSV failā.
 dati.to_csv(mape / "tirs.csv", index=False)

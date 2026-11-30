@@ -2,7 +2,7 @@
 
 Projekts izmanto šīs dienas laikapstākļu mērījumus, lai ar lēmumu koku prognozētu, vai nākamajā dienā līs. Modeļa precizitāti salīdzina ar biežākās atbildes prognozi, izmantojot jaunākos novērojumus kā testa kopu.
 
-PALAIŠANA: No repozitorija mapes ar Python 3.11–3.13 izpildi šīs komandas. Projektam vajadzīgas bibliotēkas **pandas** un **scikit-learn**.
+PALAIŠANA: No repozitorija mapes ar Python 3.11–3.13 jāizpilda šīs komandas. Projektam vajadzīgas bibliotēkas **pandas** un **scikit-learn**.
 
 ```powershell
 python -m pip install -r requirements.txt

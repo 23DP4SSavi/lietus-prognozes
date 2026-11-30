@@ -1,0 +1,5 @@
+Datu kopa: Rain in Australia (weatherAUS.csv)
+Avots: https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package
+Pārbaudes lejupielādes datums: 2026-11-30
+Kaggle lejupielādētais CSV pilnībā sakrita ar failu, kas jau bija saglabāts Git repozitorijā.
+Sākotnējais lejupielādes datums nav dokumentēts. Fails repozitorijā ir vismaz kopš 2026-11-27.

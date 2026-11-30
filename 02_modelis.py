@@ -13,14 +13,12 @@ def main():
         "WindGustSpeed", "Humidity3pm", "Pressure3pm",
     ]
 
-    # Aptuveni 20% jaunāko datumu atstāj testam, visas viena datuma rindas turot kopā.
     datumi = dati["Date"].sort_values().unique()
     robeza = datumi[int(len(datumi) * 0.8)]
     trenins = dati[dati["Date"] < robeza]
     tests = dati[dati["Date"] >= robeza]
     patiesas_atbildes = tests["RainTomorrow"]
 
-    # Dziļuma ierobežojums neļauj kokam veidot ļoti specifiskus noteikumus.
     modelis = DecisionTreeClassifier(max_depth=5, random_state=42)
     modelis.fit(trenins[pazimes], trenins["RainTomorrow"])
     prognozes = modelis.predict(tests[pazimes])

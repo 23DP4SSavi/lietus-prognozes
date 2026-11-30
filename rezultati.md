@@ -1,45 +1,45 @@
-# Rezultātu interpretācija
+# Rezultāti
 
 ## Dati un tīrīšana
 
-`weatherAUS.csv` satur Austrālijas meteoroloģisko staciju dienas novērojumus. Sākotnējā failā bija 145 460 datu rindas un 23 kolonnas. `RainTomorrow` norāda, vai nākamajā dienā stacijā reģistrēts lietus. Novērojumus apkopoja Austrālijas Meteoroloģijas birojs. Šī CSV versija ir pieejama [Kaggle datu kopā Rain in Australia](https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package).
+Izmantoju Austrālijas meteoroloģisko staciju mērījumus. Sākumā failā `weatherAUS.csv` bija 145 460 rindas un 23 kolonnas. Kolonnā `RainTomorrow` ir atbilde, kuru mēģināju paredzēt: vai attiecīgajā stacijā nākamajā dienā lija. Datus apkopoja Austrālijas Meteoroloģijas birojs, un CSV fails ir pieejams [Kaggle datu kopā Rain in Australia](https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package).
 
-Atlasīju sešus tās pašas dienas mērījumus un mērķa kolonnu `RainTomorrow`. Datumu paturēju sadalījumam laikā, bet stacijas nosaukumu izmantoju, lai varētu atrast konkrētu kļūdaino novērojumu.
+Prognozei izvēlējos sešus tās pašas dienas mērījumus. Datums palīdzēja sadalīt datus vecākos un jaunākos novērojumos, bet pēc stacijas nosaukuma varēju atrast, kur modelis kļūdījās.
 
 - Izmetu **3 267** rindas bez `RainTomorrow`, jo tajās nebija zināms, vai nākamajā dienā lija.
 - No atlikušajām rindām izmetu **22 173**, kurās trūka vismaz viena no sešiem izvēlētajiem mērījumiem.
 - Kopā izmetu **25 440** rindas. Failā `tirs.csv` palika **120 020** rindas.
 
-## Modelis un bāzes līnija
+## Cik labi modelis prognozēja?
 
-Lēmumu koks ar maksimālo dziļumu 5 prognozē, vai Austrālijas stacijā nākamajā dienā līs. Apmācībai izmantoju 92 863 novērojumus ar datumu līdz 2015. gada 8. augustam. Pārbaudei izmantoju atlikušos 27 157 novērojumus, sākot ar 2015. gada 9. augustu.
+Izmantoju lēmumu koku, kas pēc dienas mērījumiem prognozē, vai rīt līs. Pirms atbildes koks var uzdot līdz pieciem jautājumiem par mērījumiem, piemēram, vai pēcpusdienas mitrums pārsniedz noteiktu robežu. Modeli apmācīju ar 92 863 novērojumiem līdz 2015. gada 8. augustam un pārbaudīju ar 27 157 jaunākiem novērojumiem, sākot no 9. augusta.
 
 | Metode | Pareizo atbilžu īpatsvars testā |
 | --- | ---: |
 | Lēmumu koks | 84,08% |
-| Bāzes līnija, kas vienmēr prognozē treniņā biežāko atbildi `No` | 78,47% |
+| Bāzes līnija — vienmēr prognozēt «rīt nelīs», jo tā bija biežākā atbilde treniņa datos | 78,47% |
 
-Modelis uzlabo rezultātu par **5,62 procentpunktiem**, rēķinot no nenoapaļotām vērtībām. Šajā testā starpība ir vērā ņemama, jo modelis pareizi prognozēja vēl 1 525 gadījumus. Tomēr tas palaida garām 3 544 no 5 848 lietus gadījumiem jeb aptuveni 61%.
+Salīdzinot nenoapaļotus rezultātus, modelis bija par **5,62 procentpunktiem** precīzāks. Tā ir jūtama atšķirība, jo modelis pareizi atbildēja vēl 1 525 gadījumos. Vienlaikus tas palaida garām 3 544 no 5 848 gadījumiem, kuros tiešām lija. Tas ir apmēram 61% no visiem lietus gadījumiem testā.
 
 ## Divi svarīgākie mērījumi
 
-1. **`Humidity3pm` (0,7756).** Pēcpusdienas relatīvais mitrums var liecināt par mitru gaisa masu, kas saglabājas arī nākamajā dienā.
-2. **`WindGustSpeed` (0,1098).** Spēcīgākas vēja brāzmas var pavadīt atmosfēras frontes, kas maina laikapstākļus un var atnest nokrišņus.
+1. **Pēcpusdienas gaisa mitrums** (`Humidity3pm`, 0,7756). Tas šķiet loģiski, jo mitrs gaiss var saglabāties līdz nākamajai dienai un veicināt nokrišņus.
+2. **Vēja brāzmu ātrums** (`WindGustSpeed`, 0,1098). Spēcīgas brāzmas var būt viena no pazīmēm, ka tuvojas laikapstākļu maiņa un līdz ar to arī lietus.
 
-Šīs vērtības rāda katra mērījuma daļu no kopējā klašu sajaukuma samazinājuma koka dalījumos. Tās raksturo apmācīto koku.
+Jo lielāks šis skaitlis, jo vairāk attiecīgais mērījums palīdzēja kokam atšķirt lietus gadījumus no pārējiem.
 
-## Konkrēta testa kļūda
+## Kur modelis kļūdījās?
 
 | Datums | Stacija | MinTemp | MaxTemp | Rainfall | WindGustSpeed | Humidity3pm | Pressure3pm | Faktiski | Prognoze |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | 2015-08-10 | Albury | 3,8 °C | 15,1 °C | 0 mm | 31 km/h | 58% | 1 011,6 hPa | `Yes` | `No` |
 
-Koks šo novērojumu novirzīja uz zaru, kurā pēcpusdienas mitrums bija zem 71,5%, vēja brāzmas nepārsniedza 47 km/h un tajā dienā praktiski nebija nokrišņu. Koka gala grupā 78% treniņa novērojumu nākamajā dienā bija bez lietus, tādēļ koks prognozēja `No`. Iespējams, vēlāk stacijai pietuvojās nokrišņu zona, kuru no šīs dienas vietējiem mērījumiem nevarēja paredzēt.
+Albury stacijā tajā dienā nelija, pēcpusdienas mitrums bija 58%, un vēja brāzmas sasniedza 31 km/h. Koks šo rindu ielika grupā, kurā apmēram 78% treniņa novērojumu nākamajā dienā bija bez lietus. Tāpēc tas prognozēja «nelīs», bet nākamajā dienā tomēr lija. Iespējams, nokrišņu zona stacijai pietuvojās vēlāk, nekā tika veikti mērījumi.
 
-## Lietojuma ierobežojums
+## Kam modelis neder?
 
-Šo modeli nedrīkst izmantot, lai vienu pašu izlemtu, vai pašvaldībai jāizsūta plūdu brīdinājums. Tas prognozē tikai lietus esamību un nevar novērtēt nokrišņu daudzumu, intensitāti vai ūdens līmeni.
+Pašvaldība nevar balstīt plūdu brīdinājumu tikai uz šo prognozi. Lai lemtu par brīdinājumu, jāzina arī, cik stipri un cik daudz līs un kā mainīsies ūdens līmenis. Modelis pasaka tikai to, vai gaidāms lietus.
 
 ## Pašvērtējums
 
-Izdevās iztīrīt datus un jaunākajos novērojumos pārspēt bāzes līniju. Neizdevās pareizi prognozēt lielāko daļu lietus gadījumu. Nākamreiz treniņa datos atsevišķi pārbaudītu, vai lielāks svars lietus klasei uzlabo lietus gadījumu atpazīšanu.
+Man izdevās sakārtot datus un iegūt precīzāku rezultātu nekā ar vienkāršu minējumu «rīt nelīs». Modelis palaida garām vairāk nekā pusi lietus gadījumu. Nākamreiz pamēģinātu apmācībā piešķirt lietus piemēriem lielāku svaru un pārbaudītu, vai modelis tad biežāk pamana lietu.
